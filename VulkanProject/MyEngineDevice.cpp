@@ -12,7 +12,7 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(
 	VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
 	VkDebugUtilsMessageTypeFlagsEXT messageType,
 	const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
-	void* pUserData) 
+	void* pUserData)
 {
 	std::cerr << "validation layer: " << pCallbackData->pMessage << std::endl;
 
@@ -23,16 +23,16 @@ VkResult CreateDebugUtilsMessengerEXT(
 	VkInstance instance,
 	const VkDebugUtilsMessengerCreateInfoEXT* pCreateInfo,
 	const VkAllocationCallbacks* pAllocator,
-	VkDebugUtilsMessengerEXT* pDebugMessenger) 
+	VkDebugUtilsMessengerEXT* pDebugMessenger)
 {
 	auto func = (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr(
 		instance,
 		"vkCreateDebugUtilsMessengerEXT");
-	if (func != nullptr) 
+	if (func != nullptr)
 	{
 		return func(instance, pCreateInfo, pAllocator, pDebugMessenger);
 	}
-	else 
+	else
 	{
 		return VK_ERROR_EXTENSION_NOT_PRESENT;
 	}
@@ -41,19 +41,19 @@ VkResult CreateDebugUtilsMessengerEXT(
 void DestroyDebugUtilsMessengerEXT(
 	VkInstance instance,
 	VkDebugUtilsMessengerEXT debugMessenger,
-	const VkAllocationCallbacks* pAllocator) 
+	const VkAllocationCallbacks* pAllocator)
 {
 	auto func = (PFN_vkDestroyDebugUtilsMessengerEXT)vkGetInstanceProcAddr(
 		instance,
 		"vkDestroyDebugUtilsMessengerEXT");
-	if (func != nullptr) 
+	if (func != nullptr)
 	{
 		func(instance, debugMessenger, pAllocator);
 	}
 }
 
 // class member functions
-MyEngineDevice::MyEngineDevice(MyWindow& window) : window{ window } 
+MyEngineDevice::MyEngineDevice(std::shared_ptr<MyWindow> window) : window{ window }
 {
 	createInstance();
 	setupDebugMessenger();
@@ -63,12 +63,12 @@ MyEngineDevice::MyEngineDevice(MyWindow& window) : window{ window }
 	createCommandPool();
 }
 
-MyEngineDevice::~MyEngineDevice() 
+MyEngineDevice::~MyEngineDevice()
 {
 	vkDestroyCommandPool(device_, commandPool, nullptr);
 	vkDestroyDevice(device_, nullptr);
 
-	if (enableValidationLayers) 
+	if (enableValidationLayers)
 	{
 		DestroyDebugUtilsMessengerEXT(instance, debugMessenger, nullptr);
 	}
@@ -77,9 +77,9 @@ MyEngineDevice::~MyEngineDevice()
 	vkDestroyInstance(instance, nullptr);
 }
 
-void MyEngineDevice::createInstance() 
+void MyEngineDevice::createInstance()
 {
-	if (enableValidationLayers && !checkValidationLayerSupport()) 
+	if (enableValidationLayers && !checkValidationLayerSupport())
 	{
 		throw std::runtime_error("validation layers requested, but not available!");
 	}
@@ -101,7 +101,7 @@ void MyEngineDevice::createInstance()
 	createInfo.ppEnabledExtensionNames = extensions.data();
 
 	VkDebugUtilsMessengerCreateInfoEXT debugCreateInfo;
-	if (enableValidationLayers) 
+	if (enableValidationLayers)
 	{
 		createInfo.enabledLayerCount = static_cast<uint32_t>(validationLayers.size());
 		createInfo.ppEnabledLayerNames = validationLayers.data();
@@ -109,13 +109,13 @@ void MyEngineDevice::createInstance()
 		populateDebugMessengerCreateInfo(debugCreateInfo);
 		createInfo.pNext = (VkDebugUtilsMessengerCreateInfoEXT*)&debugCreateInfo;
 	}
-	else 
+	else
 	{
 		createInfo.enabledLayerCount = 0;
 		createInfo.pNext = nullptr;
 	}
 
-	if (vkCreateInstance(&createInfo, nullptr, &instance) != VK_SUCCESS) 
+	if (vkCreateInstance(&createInfo, nullptr, &instance) != VK_SUCCESS)
 	{
 		throw std::runtime_error("failed to create instance!");
 	}
@@ -123,11 +123,11 @@ void MyEngineDevice::createInstance()
 	hasGflwRequiredInstanceExtensions();
 }
 
-void MyEngineDevice::pickPhysicalDevice() 
+void MyEngineDevice::pickPhysicalDevice()
 {
 	uint32_t deviceCount = 0;
 	vkEnumeratePhysicalDevices(instance, &deviceCount, nullptr);
-	if (deviceCount == 0) 
+	if (deviceCount == 0)
 	{
 		throw std::runtime_error("failed to find GPUs with Vulkan support!");
 	}
@@ -135,16 +135,16 @@ void MyEngineDevice::pickPhysicalDevice()
 	std::vector<VkPhysicalDevice> devices(deviceCount);
 	vkEnumeratePhysicalDevices(instance, &deviceCount, devices.data());
 
-	for (const auto& device : devices) 
+	for (const auto& device : devices)
 	{
-		if (isDeviceSuitable(device)) 
+		if (isDeviceSuitable(device))
 		{
 			physicalDevice = device;
 			break;
 		}
 	}
 
-	if (physicalDevice == VK_NULL_HANDLE) 
+	if (physicalDevice == VK_NULL_HANDLE)
 	{
 		throw std::runtime_error("failed to find a suitable GPU!");
 	}
@@ -161,7 +161,7 @@ void MyEngineDevice::createLogicalDevice()
 	std::set<uint32_t> uniqueQueueFamilies = { indices.graphicsFamily, indices.presentFamily };
 
 	float queuePriority = 1.0f;
-	for (uint32_t queueFamily : uniqueQueueFamilies) 
+	for (uint32_t queueFamily : uniqueQueueFamilies)
 	{
 		VkDeviceQueueCreateInfo queueCreateInfo = {};
 		queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
@@ -186,12 +186,12 @@ void MyEngineDevice::createLogicalDevice()
 
 	// might not really be necessary anymore because device specific validation layers
 	// have been deprecated
-	if (enableValidationLayers) 
+	if (enableValidationLayers)
 	{
 		createInfo.enabledLayerCount = static_cast<uint32_t>(validationLayers.size());
 		createInfo.ppEnabledLayerNames = validationLayers.data();
 	}
-	else 
+	else
 	{
 		createInfo.enabledLayerCount = 0;
 	}
@@ -205,7 +205,7 @@ void MyEngineDevice::createLogicalDevice()
 	vkGetDeviceQueue(device_, indices.presentFamily, 0, &presentQueue_);
 }
 
-void MyEngineDevice::createCommandPool() 
+void MyEngineDevice::createCommandPool()
 {
 	QueueFamilyIndices queueFamilyIndices = findPhysicalQueueFamilies();
 
@@ -215,22 +215,28 @@ void MyEngineDevice::createCommandPool()
 	poolInfo.flags =
 		VK_COMMAND_POOL_CREATE_TRANSIENT_BIT | VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
 
-	if (vkCreateCommandPool(device_, &poolInfo, nullptr, &commandPool) != VK_SUCCESS) 
+	if (vkCreateCommandPool(device_, &poolInfo, nullptr, &commandPool) != VK_SUCCESS)
 	{
 		throw std::runtime_error("failed to create command pool!");
 	}
 }
 
-void MyEngineDevice::createSurface() { window.createWindowSurface(instance, &surface_); }
+void MyEngineDevice::createSurface()
+{
+	if (auto window_ptr = window.lock(); window_ptr)
+	{
+		window_ptr->createWindowSurface(instance, &surface_);
+	}
+}
 
-bool MyEngineDevice::isDeviceSuitable(VkPhysicalDevice device) 
+bool MyEngineDevice::isDeviceSuitable(VkPhysicalDevice device)
 {
 	QueueFamilyIndices indices = findQueueFamilies(device);
 
 	bool extensionsSupported = checkDeviceExtensionSupport(device);
 
 	bool swapChainAdequate = false;
-	if (extensionsSupported) 
+	if (extensionsSupported)
 	{
 		SwapChainSupportDetails swapChainSupport = querySwapChainSupport(device);
 		swapChainAdequate = !swapChainSupport.formats.empty() && !swapChainSupport.presentModes.empty();
@@ -243,7 +249,7 @@ bool MyEngineDevice::isDeviceSuitable(VkPhysicalDevice device)
 		supportedFeatures.samplerAnisotropy;
 }
 
-void MyEngineDevice::populateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreateInfoEXT& createInfo) 
+void MyEngineDevice::populateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreateInfoEXT& createInfo)
 {
 	createInfo = {};
 	createInfo.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
@@ -256,19 +262,19 @@ void MyEngineDevice::populateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreat
 	createInfo.pUserData = nullptr;  // Optional
 }
 
-void MyEngineDevice::setupDebugMessenger() 
+void MyEngineDevice::setupDebugMessenger()
 {
 	if (!enableValidationLayers) return;
 
 	VkDebugUtilsMessengerCreateInfoEXT createInfo;
 	populateDebugMessengerCreateInfo(createInfo);
-	if (CreateDebugUtilsMessengerEXT(instance, &createInfo, nullptr, &debugMessenger) != VK_SUCCESS) 
+	if (CreateDebugUtilsMessengerEXT(instance, &createInfo, nullptr, &debugMessenger) != VK_SUCCESS)
 	{
 		throw std::runtime_error("failed to set up debug messenger!");
 	}
 }
 
-bool MyEngineDevice::checkValidationLayerSupport() 
+bool MyEngineDevice::checkValidationLayerSupport()
 {
 	uint32_t layerCount;
 	vkEnumerateInstanceLayerProperties(&layerCount, nullptr);
@@ -276,20 +282,20 @@ bool MyEngineDevice::checkValidationLayerSupport()
 	std::vector<VkLayerProperties> availableLayers(layerCount);
 	vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data());
 
-	for (const char* layerName : validationLayers) 
+	for (const char* layerName : validationLayers)
 	{
 		bool layerFound = false;
 
-		for (const auto& layerProperties : availableLayers) 
+		for (const auto& layerProperties : availableLayers)
 		{
-			if (strcmp(layerName, layerProperties.layerName) == 0) 
+			if (strcmp(layerName, layerProperties.layerName) == 0)
 			{
 				layerFound = true;
 				break;
 			}
 		}
 
-		if (!layerFound) 
+		if (!layerFound)
 		{
 			return false;
 		}
@@ -298,7 +304,7 @@ bool MyEngineDevice::checkValidationLayerSupport()
 	return true;
 }
 
-std::vector<const char*> MyEngineDevice::getRequiredExtensions() 
+std::vector<const char*> MyEngineDevice::getRequiredExtensions()
 {
 	uint32_t glfwExtensionCount = 0;
 	const char** glfwExtensions;
@@ -306,7 +312,7 @@ std::vector<const char*> MyEngineDevice::getRequiredExtensions()
 
 	std::vector<const char*> extensions(glfwExtensions, glfwExtensions + glfwExtensionCount);
 
-	if (enableValidationLayers) 
+	if (enableValidationLayers)
 	{
 		extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 	}
@@ -314,7 +320,7 @@ std::vector<const char*> MyEngineDevice::getRequiredExtensions()
 	return extensions;
 }
 
-void MyEngineDevice::hasGflwRequiredInstanceExtensions() 
+void MyEngineDevice::hasGflwRequiredInstanceExtensions()
 {
 	uint32_t extensionCount = 0;
 	vkEnumerateInstanceExtensionProperties(nullptr, &extensionCount, nullptr);
@@ -323,7 +329,7 @@ void MyEngineDevice::hasGflwRequiredInstanceExtensions()
 
 	std::cout << "available extensions:" << std::endl;
 	std::unordered_set<std::string> available;
-	for (const auto& extension : extensions) 
+	for (const auto& extension : extensions)
 	{
 		std::cout << "\t" << extension.extensionName << std::endl;
 		available.insert(extension.extensionName);
@@ -331,10 +337,10 @@ void MyEngineDevice::hasGflwRequiredInstanceExtensions()
 
 	std::cout << "required extensions:" << std::endl;
 	auto requiredExtensions = getRequiredExtensions();
-	for (const auto& required : requiredExtensions) 
+	for (const auto& required : requiredExtensions)
 	{
 		std::cout << "\t" << required << std::endl;
-		if (available.find(required) == available.end()) 
+		if (available.find(required) == available.end())
 		{
 			throw std::runtime_error("Missing required glfw extension");
 		}
@@ -355,7 +361,7 @@ bool MyEngineDevice::checkDeviceExtensionSupport(VkPhysicalDevice device)
 
 	std::set<std::string> requiredExtensions(deviceExtensions.begin(), deviceExtensions.end());
 
-	for (const auto& extension : availableExtensions) 
+	for (const auto& extension : availableExtensions)
 	{
 		requiredExtensions.erase(extension.extensionName);
 	}
@@ -363,7 +369,7 @@ bool MyEngineDevice::checkDeviceExtensionSupport(VkPhysicalDevice device)
 	return requiredExtensions.empty();
 }
 
-QueueFamilyIndices MyEngineDevice::findQueueFamilies(VkPhysicalDevice device) 
+QueueFamilyIndices MyEngineDevice::findQueueFamilies(VkPhysicalDevice device)
 {
 	QueueFamilyIndices indices;
 
@@ -374,21 +380,21 @@ QueueFamilyIndices MyEngineDevice::findQueueFamilies(VkPhysicalDevice device)
 	vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, queueFamilies.data());
 
 	int i = 0;
-	for (const auto& queueFamily : queueFamilies) 
+	for (const auto& queueFamily : queueFamilies)
 	{
-		if (queueFamily.queueCount > 0 && queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT) 
+		if (queueFamily.queueCount > 0 && queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT)
 		{
 			indices.graphicsFamily = i;
 			indices.graphicsFamilyHasValue = true;
 		}
 		VkBool32 presentSupport = false;
 		vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface_, &presentSupport);
-		if (queueFamily.queueCount > 0 && presentSupport) 
+		if (queueFamily.queueCount > 0 && presentSupport)
 		{
 			indices.presentFamily = i;
 			indices.presentFamilyHasValue = true;
 		}
-		if (indices.isComplete()) 
+		if (indices.isComplete())
 		{
 			break;
 		}
@@ -399,7 +405,7 @@ QueueFamilyIndices MyEngineDevice::findQueueFamilies(VkPhysicalDevice device)
 	return indices;
 }
 
-SwapChainSupportDetails MyEngineDevice::querySwapChainSupport(VkPhysicalDevice device) 
+SwapChainSupportDetails MyEngineDevice::querySwapChainSupport(VkPhysicalDevice device)
 {
 	SwapChainSupportDetails details;
 	vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface_, &details.capabilities);
@@ -407,7 +413,7 @@ SwapChainSupportDetails MyEngineDevice::querySwapChainSupport(VkPhysicalDevice d
 	uint32_t formatCount;
 	vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface_, &formatCount, nullptr);
 
-	if (formatCount != 0) 
+	if (formatCount != 0)
 	{
 		details.formats.resize(formatCount);
 		vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface_, &formatCount, details.formats.data());
@@ -416,7 +422,7 @@ SwapChainSupportDetails MyEngineDevice::querySwapChainSupport(VkPhysicalDevice d
 	uint32_t presentModeCount;
 	vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface_, &presentModeCount, nullptr);
 
-	if (presentModeCount != 0) 
+	if (presentModeCount != 0)
 	{
 		details.presentModes.resize(presentModeCount);
 		vkGetPhysicalDeviceSurfacePresentModesKHR(
@@ -429,17 +435,18 @@ SwapChainSupportDetails MyEngineDevice::querySwapChainSupport(VkPhysicalDevice d
 }
 
 VkFormat MyEngineDevice::findSupportedFormat(
-	const std::vector<VkFormat>& candidates, VkImageTiling tiling, VkFormatFeatureFlags features) {
-	for (VkFormat format : candidates) 
+	const std::vector<VkFormat>& candidates, VkImageTiling tiling, VkFormatFeatureFlags features)
+{
+	for (VkFormat format : candidates)
 	{
 		VkFormatProperties props;
 		vkGetPhysicalDeviceFormatProperties(physicalDevice, format, &props);
 
-		if (tiling == VK_IMAGE_TILING_LINEAR && (props.linearTilingFeatures & features) == features) 
+		if (tiling == VK_IMAGE_TILING_LINEAR && (props.linearTilingFeatures & features) == features)
 		{
 			return format;
 		}
-		else if (tiling == VK_IMAGE_TILING_OPTIMAL && (props.optimalTilingFeatures & features) == features) 
+		else if (tiling == VK_IMAGE_TILING_OPTIMAL && (props.optimalTilingFeatures & features) == features)
 		{
 			return format;
 		}
@@ -447,13 +454,13 @@ VkFormat MyEngineDevice::findSupportedFormat(
 	throw std::runtime_error("failed to find supported format!");
 }
 
-uint32_t MyEngineDevice::findMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags properties) 
+uint32_t MyEngineDevice::findMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags properties)
 {
 	VkPhysicalDeviceMemoryProperties memProperties;
 	vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memProperties);
-	for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++) 
+	for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++)
 	{
-		if ((typeFilter & (1 << i)) && (memProperties.memoryTypes[i].propertyFlags & properties) == properties) 
+		if ((typeFilter & (1 << i)) && (memProperties.memoryTypes[i].propertyFlags & properties) == properties)
 		{
 			return i;
 		}
@@ -467,7 +474,7 @@ void MyEngineDevice::createBuffer(
 	VkBufferUsageFlags usage,
 	VkMemoryPropertyFlags properties,
 	VkBuffer& buffer,
-	VkDeviceMemory& bufferMemory) 
+	VkDeviceMemory& bufferMemory)
 {
 	VkBufferCreateInfo bufferInfo{};
 	bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
@@ -475,7 +482,7 @@ void MyEngineDevice::createBuffer(
 	bufferInfo.usage = usage;
 	bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
-	if (vkCreateBuffer(device_, &bufferInfo, nullptr, &buffer) != VK_SUCCESS) 
+	if (vkCreateBuffer(device_, &bufferInfo, nullptr, &buffer) != VK_SUCCESS)
 	{
 		throw std::runtime_error("failed to create vertex buffer!");
 	}
@@ -488,7 +495,7 @@ void MyEngineDevice::createBuffer(
 	allocInfo.allocationSize = memRequirements.size;
 	allocInfo.memoryTypeIndex = findMemoryType(memRequirements.memoryTypeBits, properties);
 
-	if (vkAllocateMemory(device_, &allocInfo, nullptr, &bufferMemory) != VK_SUCCESS) 
+	if (vkAllocateMemory(device_, &allocInfo, nullptr, &bufferMemory) != VK_SUCCESS)
 	{
 		throw std::runtime_error("failed to allocate vertex buffer memory!");
 	}
@@ -496,7 +503,7 @@ void MyEngineDevice::createBuffer(
 	vkBindBufferMemory(device_, buffer, bufferMemory, 0);
 }
 
-VkCommandBuffer MyEngineDevice::beginSingleTimeCommands() 
+VkCommandBuffer MyEngineDevice::beginSingleTimeCommands()
 {
 	VkCommandBufferAllocateInfo allocInfo{};
 	allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
@@ -515,7 +522,7 @@ VkCommandBuffer MyEngineDevice::beginSingleTimeCommands()
 	return commandBuffer;
 }
 
-void MyEngineDevice::endSingleTimeCommands(VkCommandBuffer commandBuffer) 
+void MyEngineDevice::endSingleTimeCommands(VkCommandBuffer commandBuffer)
 {
 	vkEndCommandBuffer(commandBuffer);
 
@@ -530,7 +537,7 @@ void MyEngineDevice::endSingleTimeCommands(VkCommandBuffer commandBuffer)
 	vkFreeCommandBuffers(device_, commandPool, 1, &commandBuffer);
 }
 
-void MyEngineDevice::copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size) 
+void MyEngineDevice::copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size)
 {
 	VkCommandBuffer commandBuffer = beginSingleTimeCommands();
 
@@ -544,7 +551,7 @@ void MyEngineDevice::copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDevice
 }
 
 void MyEngineDevice::copyBufferToImage(
-	VkBuffer buffer, VkImage image, uint32_t width, uint32_t height, uint32_t layerCount) 
+	VkBuffer buffer, VkImage image, uint32_t width, uint32_t height, uint32_t layerCount)
 {
 	VkCommandBuffer commandBuffer = beginSingleTimeCommands();
 
@@ -575,8 +582,9 @@ void MyEngineDevice::createImageWithInfo(
 	const VkImageCreateInfo& imageInfo,
 	VkMemoryPropertyFlags properties,
 	VkImage& image,
-	VkDeviceMemory& imageMemory) {
-	if (vkCreateImage(device_, &imageInfo, nullptr, &image) != VK_SUCCESS) 
+	VkDeviceMemory& imageMemory)
+{
+	if (vkCreateImage(device_, &imageInfo, nullptr, &image) != VK_SUCCESS)
 	{
 		throw std::runtime_error("failed to create image!");
 	}
@@ -589,12 +597,12 @@ void MyEngineDevice::createImageWithInfo(
 	allocInfo.allocationSize = memRequirements.size;
 	allocInfo.memoryTypeIndex = findMemoryType(memRequirements.memoryTypeBits, properties);
 
-	if (vkAllocateMemory(device_, &allocInfo, nullptr, &imageMemory) != VK_SUCCESS) 
+	if (vkAllocateMemory(device_, &allocInfo, nullptr, &imageMemory) != VK_SUCCESS)
 	{
 		throw std::runtime_error("failed to allocate image memory!");
 	}
 
-	if (vkBindImageMemory(device_, image, imageMemory, 0) != VK_SUCCESS) 
+	if (vkBindImageMemory(device_, image, imageMemory, 0) != VK_SUCCESS)
 	{
 		throw std::runtime_error("failed to bind image memory!");
 	}

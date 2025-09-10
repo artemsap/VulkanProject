@@ -1,8 +1,8 @@
+#include "MyPipeline.h"
+
 #include <fstream>
 #include <exception>
 #include <iostream>
-
-#include "MyPipeline.h"
 
 MyPipeline::MyPipeline(
 	std::shared_ptr<MyEngineDevice> device,
@@ -16,6 +16,12 @@ MyPipeline::MyPipeline(
 MyPipeline::~MyPipeline()
 {
 
+}
+
+PipelineConfigInfo MyPipeline::createDefaultPipelineConfigInfo(uint32_t width, uint32_t height)
+{
+	PipelineConfigInfo configInfo{};
+	return configInfo;
 }
 
 std::vector<char> MyPipeline::readBytesFromFile(const std::string& path)
@@ -47,4 +53,8 @@ void MyPipeline::createGraphicsPipeline(
 
 	std::cout << vertCode.size() << std::endl;
 	std::cout << fragCode.size() << std::endl;
+}
+
+void MyPipeline::createShaderModule(const std::vector<char>& byte_code, VkShaderModule* shaderModule)
+{
 }

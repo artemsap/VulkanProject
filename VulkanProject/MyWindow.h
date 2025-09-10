@@ -27,3 +27,4 @@ private:
 	std::string windowName_;
 	std::unique_ptr<GLFWwindow, std::function<void(GLFWwindow*)>> window_;
 };
+										

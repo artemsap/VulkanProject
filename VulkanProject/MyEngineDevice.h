@@ -31,7 +31,7 @@ public:
 	const bool enableValidationLayers = true;
 #endif
 
-	MyEngineDevice(MyWindow& window);
+	MyEngineDevice(std::shared_ptr<MyWindow> window);
 	~MyEngineDevice();
 
 	// Not copyable or movable
@@ -94,7 +94,7 @@ private:
 	VkInstance instance;
 	VkDebugUtilsMessengerEXT debugMessenger;
 	VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
-	MyWindow& window;
+	std::weak_ptr<MyWindow> window;
 	VkCommandPool commandPool;
 
 	VkDevice device_;
