@@ -5,7 +5,21 @@
 
 #include "MyEngineDevice.h"
 
-struct PipelineConfigInfo {};
+struct PipelineConfigInfo
+{
+	VkViewport viewport;
+	VkRect2D scissor;
+	VkPipelineViewportStateCreateInfo viewportInfo;
+	VkPipelineInputAssemblyStateCreateInfo inputAssemblyInfo;
+	VkPipelineRasterizationStateCreateInfo rasterizationInfo;
+	VkPipelineMultisampleStateCreateInfo multisampleInfo;
+	VkPipelineColorBlendAttachmentState colorBlendAttachment;
+	VkPipelineColorBlendStateCreateInfo colorBlendInfo;
+	VkPipelineDepthStencilStateCreateInfo depthStencilInfo;
+	VkPipelineLayout pipelineLayout = nullptr;
+	VkRenderPass renderPass = nullptr;
+	uint32_t subpass = 0;
+};
 
 class MyPipeline
 {
@@ -33,7 +47,7 @@ private:
 
 	void createShaderModule(const std::vector<char>& byte_code, VkShaderModule* shaderModule);
 
-	std::weak_ptr<MyEngineDevice> device_;
+	std::shared_ptr<MyEngineDevice> device_;
 	VkPipeline graphicsPipeline;
 	VkShaderModule vertShaderModule;
 	VkShaderModule fragShaderModule;

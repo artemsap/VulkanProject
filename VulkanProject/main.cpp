@@ -4,10 +4,9 @@
 
 int main() 
 {
-    MyApp app;
-
     try
     {
+        MyApp app;
         app.run();
     }
     catch (const std::exception& e)

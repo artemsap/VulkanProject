@@ -223,10 +223,7 @@ void MyEngineDevice::createCommandPool()
 
 void MyEngineDevice::createSurface()
 {
-	if (auto window_ptr = window.lock(); window_ptr)
-	{
-		window_ptr->createWindowSurface(instance, &surface_);
-	}
+	window->createWindowSurface(instance, &surface_);
 }
 
 bool MyEngineDevice::isDeviceSuitable(VkPhysicalDevice device)

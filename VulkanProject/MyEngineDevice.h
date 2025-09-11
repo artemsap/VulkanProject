@@ -94,7 +94,7 @@ private:
 	VkInstance instance;
 	VkDebugUtilsMessengerEXT debugMessenger;
 	VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
-	std::weak_ptr<MyWindow> window;
+	std::shared_ptr<MyWindow> window;
 	VkCommandPool commandPool;
 
 	VkDevice device_;
