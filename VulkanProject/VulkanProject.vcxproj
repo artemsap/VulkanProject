@@ -143,12 +143,14 @@ C:\VulkanSDK\1.4.313.2\Bin\glslc.exe shaders\simple_shader.frag -o shaders\simpl
     <ClCompile Include="MyApp.cpp" />
     <ClCompile Include="MyEngineDevice.cpp" />
     <ClCompile Include="MyPipeline.cpp" />
+    <ClCompile Include="MySwapChain.cpp" />
     <ClCompile Include="MyWindow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="MyApp.h" />
     <ClInclude Include="MyEngineDevice.h" />
     <ClInclude Include="MyPipeline.h" />
+    <ClInclude Include="MySwapChain.h" />
     <ClInclude Include="MyWindow.h" />
   </ItemGroup>
   <ItemGroup>

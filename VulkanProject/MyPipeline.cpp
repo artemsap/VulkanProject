@@ -85,6 +85,13 @@ void MyPipeline::createGraphicsPipeline(
 	vertexInputInfo.pVertexAttributeDescriptions = nullptr;
 	vertexInputInfo.pVertexBindingDescriptions = nullptr;
 
+	VkPipelineViewportStateCreateInfo viewportInfo;
+	viewportInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+	viewportInfo.viewportCount = 1;
+	viewportInfo.pViewports = &configInfo.viewport;
+	viewportInfo.scissorCount = 1;
+	viewportInfo.pScissors = &configInfo.scissor;
+
 	VkGraphicsPipelineCreateInfo pipelineCreateInfo{};
 	pipelineCreateInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
 	pipelineCreateInfo.pNext = nullptr;
@@ -94,7 +101,7 @@ void MyPipeline::createGraphicsPipeline(
 	pipelineCreateInfo.pVertexInputState = &vertexInputInfo;
 	pipelineCreateInfo.pInputAssemblyState = &configInfo.inputAssemblyInfo;
 	pipelineCreateInfo.pTessellationState = nullptr;
-	pipelineCreateInfo.pViewportState = &configInfo.viewportInfo;
+	pipelineCreateInfo.pViewportState = &viewportInfo;
 	pipelineCreateInfo.pRasterizationState = &configInfo.rasterizationInfo;
 	pipelineCreateInfo.pMultisampleState = &configInfo.multisampleInfo;
 	pipelineCreateInfo.pDepthStencilState = &configInfo.depthStencilInfo;
@@ -144,12 +151,6 @@ PipelineConfigInfo MyPipeline::createDefaultPipelineConfigInfo(uint32_t width, u
 
 	configInfo.scissor.offset = { 0, 0 };
 	configInfo.scissor.extent = { width, height };
-
-	configInfo.viewportInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
-	configInfo.viewportInfo.viewportCount = 1;
-	configInfo.viewportInfo.pViewports = &configInfo.viewport;
-	configInfo.viewportInfo.scissorCount = 1;
-	configInfo.viewportInfo.pScissors = &configInfo.scissor;
 
 	configInfo.rasterizationInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
 	configInfo.rasterizationInfo.depthClampEnable = VK_FALSE;

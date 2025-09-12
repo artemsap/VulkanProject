@@ -24,6 +24,11 @@ void MyWindow::createWindowSurface(VkInstance instance, VkSurfaceKHR* surface)
 	}
 }
 
+VkExtent2D MyWindow::getExtent()
+{
+	return VkExtent2D(width_, height_);
+}
+
 void MyWindow::initWindow()
 {
 	glfwInit();
@@ -33,7 +38,7 @@ void MyWindow::initWindow()
 	window_ = std::unique_ptr<GLFWwindow, std::function<void(GLFWwindow*)>>(
 		glfwCreateWindow(width_, height_, windowName_.c_str(), nullptr, nullptr),
 		[](GLFWwindow* window)
-		{
-			glfwDestroyWindow(window);
-		});
+	{
+		glfwDestroyWindow(window);
+	});
 }

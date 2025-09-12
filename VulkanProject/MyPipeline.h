@@ -9,7 +9,6 @@ struct PipelineConfigInfo
 {
 	VkViewport viewport;
 	VkRect2D scissor;
-	VkPipelineViewportStateCreateInfo viewportInfo;
 	VkPipelineInputAssemblyStateCreateInfo inputAssemblyInfo;
 	VkPipelineRasterizationStateCreateInfo rasterizationInfo;
 	VkPipelineMultisampleStateCreateInfo multisampleInfo;
@@ -26,7 +25,7 @@ class MyPipeline
 public:
 	MyPipeline(
 		std::shared_ptr<MyEngineDevice> device,
-		const std::string& vertShaderPath, 
+		const std::string& vertShaderPath,
 		const std::string& fragShaderPath,
 		const PipelineConfigInfo& configInfo);
 	virtual ~MyPipeline();
