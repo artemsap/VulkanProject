@@ -34,6 +34,7 @@ public:
 	MyPipeline(const MyPipeline&) = delete;
 	MyPipeline& operator=(const MyPipeline&) = delete;
 
+	void bind(VkCommandBuffer commandBuffer);
 	static PipelineConfigInfo createDefaultPipelineConfigInfo(uint32_t width, uint32_t height);
 
 private:

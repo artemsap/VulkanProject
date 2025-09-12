@@ -134,6 +134,11 @@ void MyPipeline::createShaderModule(const std::vector<char>& byte_code, VkShader
 	}
 }
 
+void MyPipeline::bind(VkCommandBuffer commandBuffer)
+{
+	vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, graphicsPipeline);
+}
+
 PipelineConfigInfo MyPipeline::createDefaultPipelineConfigInfo(uint32_t width, uint32_t height)
 {
 	PipelineConfigInfo configInfo{};
