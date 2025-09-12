@@ -42,8 +42,8 @@ std::vector<char> MyPipeline::readBytesFromFile(const std::string& path)
 
 void MyPipeline::createGraphicsPipeline(
 	const std::string& vertShaderPath,
-	const std::string& fragShaderPath,
-	const PipelineConfigInfo& configInfo)
+										const std::string& fragShaderPath,
+										const PipelineConfigInfo& configInfo)
 {
 	if (configInfo.pipelineLayout == VK_NULL_HANDLE)
 	{
@@ -61,7 +61,7 @@ void MyPipeline::createGraphicsPipeline(
 
 	createShaderModule(vertCode, &vertShaderModule);
 	createShaderModule(fragCode, &fragShaderModule);
-	
+
 	VkPipelineShaderStageCreateInfo shaderStages[2];
 	shaderStages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
 	shaderStages[0].pNext = nullptr;
@@ -85,7 +85,7 @@ void MyPipeline::createGraphicsPipeline(
 	vertexInputInfo.pVertexAttributeDescriptions = nullptr;
 	vertexInputInfo.pVertexBindingDescriptions = nullptr;
 
-	VkPipelineViewportStateCreateInfo viewportInfo;
+	VkPipelineViewportStateCreateInfo viewportInfo{};
 	viewportInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
 	viewportInfo.viewportCount = 1;
 	viewportInfo.pViewports = &configInfo.viewport;
